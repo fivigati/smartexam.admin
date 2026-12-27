@@ -52,6 +52,11 @@
     .dashboard-stat-indigo:after{background:#6366f1}.dashboard-stat-emerald:after{background:#10b981}.dashboard-stat-amber:after{background:#f59e0b}.dashboard-stat-rose:after{background:#f43f5e}
     .dashboard-stat .dashboard-icon{box-shadow:0 3px 8px rgba(15,23,42,.045)}
     .dashboard-stat h3{font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+
+    .dashboard-summary-compact{padding:11px;border-radius:12px;background:linear-gradient(145deg,#fff,#fbfdff)}
+    .dashboard-mini-icon{display:flex;width:30px;height:30px;flex:none;align-items:center;justify-content:center;border-radius:10px}
+    @media(min-width:1280px){.dashboard-panel{padding:15px}}
+    @media(max-width:639px){.dashboard-summary-compact{padding:10px}}
 </style>
 </head>
 
@@ -201,27 +206,28 @@
     </div>
   </div>
 
-  <div class="grid grid-cols-1 gap-5 xl:grid-cols-3">
-    <section class="dashboard-panel xl:col-span-2">
-      <div class="mb-4 flex items-center justify-between"><div><h3 class="text-sm font-extrabold text-slate-800">Ujian Hari Ini</h3><p class="mt-0.5 text-[10px] text-slate-400">Jadwal ujian dan status pelaksanaan hari ini.</p></div><span class="rounded-lg bg-indigo-50 px-2.5 py-1 text-[9px] font-bold text-indigo-600">JADWAL</span></div>
+  <div class="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-3">
+    <section class="dashboard-panel min-w-0">
+      <div class="mb-4 flex items-center justify-between gap-2"><div><h3 class="text-sm font-extrabold text-slate-800">Ujian Hari Ini</h3><p class="mt-0.5 text-[10px] text-slate-400">Jadwal dan status pelaksanaan hari ini.</p></div><span class="rounded-lg bg-indigo-50 px-2.5 py-1 text-[9px] font-bold text-indigo-600">JADWAL</span></div>
       <div id="dashboardTodayExams" class="space-y-2"><div class="py-6 text-center text-xs text-slate-400">Memuat jadwal...</div></div>
     </section>
-    <section class="dashboard-panel">
+
+    <section class="dashboard-panel min-w-0">
       <div class="mb-4"><h3 class="text-sm font-extrabold text-slate-800">Aktivitas Terbaru</h3><p class="mt-0.5 text-[10px] text-slate-400">Aktivitas sesi dan pelanggaran terbaru.</p></div>
       <div id="dashboardRecentActivities" class="space-y-4"><div class="py-6 text-center text-xs text-slate-400">Memuat aktivitas...</div></div>
     </section>
+
+    <section class="dashboard-panel min-w-0">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm font-extrabold text-slate-900">Ringkasan Sistem</h3><p class="mt-0.5 text-[10px] text-slate-500">Data sekolah tersimpan.</p></div><span id="planBadge" class="rounded-lg bg-indigo-50 px-2.5 py-1 text-[9px] font-black uppercase text-indigo-600">Loading...</span></div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="dashboard-summary dashboard-summary-compact"><div class="flex items-center gap-2"><div class="dashboard-mini-icon bg-indigo-50 text-indigo-600"><i data-lucide="database" class="h-4 w-4"></i></div><div class="min-w-0"><p class="text-[9px] font-semibold text-slate-500">Total Siswa</p><p id="dashboardTotalStudents" class="mt-0.5 text-lg font-black leading-tight text-slate-900">—</p></div></div><div class="mt-2 h-1 overflow-hidden rounded-full bg-indigo-50"><div class="h-full w-full rounded-full bg-indigo-500/70"></div></div></div>
+        <div class="dashboard-summary dashboard-summary-compact"><div class="flex items-center gap-2"><div class="dashboard-mini-icon bg-emerald-50 text-emerald-600"><i data-lucide="calendar-days" class="h-4 w-4"></i></div><div class="min-w-0"><p class="text-[9px] font-semibold text-slate-500">Jadwal Ujian</p><p id="dashboardTotalExams" class="mt-0.5 text-lg font-black leading-tight text-slate-900">—</p></div></div><div class="mt-2 h-1 overflow-hidden rounded-full bg-emerald-50"><div class="h-full w-full rounded-full bg-emerald-500/70"></div></div></div>
+        <div class="dashboard-summary dashboard-summary-compact"><div class="flex items-center gap-2"><div class="dashboard-mini-icon bg-amber-50 text-amber-600"><i data-lucide="activity" class="h-4 w-4"></i></div><div class="min-w-0"><p class="text-[9px] font-semibold text-slate-500">Pelanggaran</p><p id="dashboardTotalViolations" class="mt-0.5 text-lg font-black leading-tight text-slate-900">—</p></div></div><div class="mt-2 h-1 overflow-hidden rounded-full bg-amber-50"><div class="h-full w-full rounded-full bg-amber-500/70"></div></div></div>
+        <div class="dashboard-summary dashboard-summary-compact"><div class="flex items-center gap-2"><div class="dashboard-mini-icon bg-violet-50 text-violet-600"><i data-lucide="radio-tower" class="h-4 w-4"></i></div><div class="min-w-0"><p class="text-[9px] font-semibold text-slate-500">Sesi Tercatat</p><p id="dashboardTotalSessions" class="mt-0.5 text-lg font-black leading-tight text-slate-900">—</p></div></div><div class="mt-2 h-1 overflow-hidden rounded-full bg-violet-50"><div class="h-full w-full rounded-full bg-violet-500/70"></div></div></div>
+      </div>
+    </section>
   </div>
 
-  <section class="dashboard-panel">
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm font-extrabold text-slate-900">Ringkasan Sistem</h3><p class="mt-0.5 text-[11px] text-slate-500">Jumlah data aktual yang tersimpan untuk sekolah ini.</p></div><span id="planBadge" class="rounded-lg bg-indigo-50 px-3 py-1.5 text-[10px] font-black uppercase text-indigo-600">Loading...</span></div>
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <div class="dashboard-summary"><div class="flex items-center gap-3"><div class="dashboard-icon bg-indigo-50 text-indigo-600"><i data-lucide="database" class="h-5 w-5"></i></div><div><p class="text-[10px] font-semibold text-slate-500">Total Siswa</p><p id="dashboardTotalStudents" class="mt-0.5 text-xl font-black text-slate-900">—</p></div></div><div class="mt-4 h-1.5 overflow-hidden rounded-full bg-indigo-50"><div class="h-full w-full rounded-full bg-indigo-500/70"></div></div></div>
-      <div class="dashboard-summary"><div class="flex items-center gap-3"><div class="dashboard-icon bg-emerald-50 text-emerald-600"><i data-lucide="calendar-days" class="h-5 w-5"></i></div><div><p class="text-[10px] font-semibold text-slate-500">Total Jadwal Ujian</p><p id="dashboardTotalExams" class="mt-0.5 text-xl font-black text-slate-900">—</p></div></div><div class="mt-4 h-1.5 overflow-hidden rounded-full bg-emerald-50"><div class="h-full w-full rounded-full bg-emerald-500/70"></div></div></div>
-      <div class="dashboard-summary"><div class="flex items-center gap-3"><div class="dashboard-icon bg-amber-50 text-amber-600"><i data-lucide="activity" class="h-5 w-5"></i></div><div><p class="text-[10px] font-semibold text-slate-500">Total Pelanggaran</p><p id="dashboardTotalViolations" class="mt-0.5 text-xl font-black text-slate-900">—</p></div></div><div class="mt-4 h-1.5 overflow-hidden rounded-full bg-amber-50"><div class="h-full w-full rounded-full bg-amber-500/70"></div></div></div>
-      <div class="dashboard-summary"><div class="flex items-center gap-3"><div class="dashboard-icon bg-violet-50 text-violet-600"><i data-lucide="radio-tower" class="h-5 w-5"></i></div><div><p class="text-[10px] font-semibold text-slate-500">Sesi Tercatat</p><p id="dashboardTotalSessions" class="mt-0.5 text-xl font-black text-slate-900">—</p></div></div><div class="mt-4 h-1.5 overflow-hidden rounded-full bg-violet-50"><div class="h-full w-full rounded-full bg-violet-500/70"></div></div></div>
-    </div>
-  </section>
-</div>
 
 <div id="view-students" class="page-view hidden">
   
