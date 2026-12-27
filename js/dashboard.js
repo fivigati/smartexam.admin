@@ -1,35 +1,117 @@
-async function loadDashboard() {
+let dashboardRefreshTimer = null;
+let dashboardRequestInProgress = false;
+const DASHBOARD_REFRESH_INTERVAL = 10000;
 
-  // =========================
-  // GET USER LOGIN
-  // =========================
-  const user = JSON.parse(localStorage.getItem('smart_exam_user'));
+function dashboardEscape(value) {
+  return String(value === null || value === undefined ? '' : value)
+    .replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
+}
 
-  // =========================
-  // BELUM LOGIN
-  // =========================
-  if(!user){
+function dashboardRelativeTime(value) {
+  const date = new Date(value);
+  if (isNaN(date.getTime())) return 'Waktu tidak diketahui';
+  const seconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+  if (seconds < 60) return 'Baru saja';
+  if (seconds < 3600) return Math.floor(seconds / 60) + ' menit lalu';
+  if (seconds < 86400) return Math.floor(seconds / 3600) + ' jam lalu';
+  return date.toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+function renderDashboardData(data) {
+  const stats = data.stats || {};
+  const setText = (id, value) => {
+    const element = document.getElementById(id);
+    if (!element) return;
+    const isNumeric = typeof value === 'number' || (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value)));
+    element.textContent = isNumeric ? Number(value).toLocaleString('id-ID') : String(value ?? '');
+  };
+
+  setText('dashboardExamCount', stats.exams_today);
+  setText('dashboardExamSub', stats.ongoing_exams + ' sedang berlangsung');
+  setText('dashboardOnlineCount', stats.online_students);
+  setText('dashboardOnlineSub', stats.active_sessions + ' sesi tercatat');
+  setText('dashboardViolationCount', stats.total_violations);
+  setText('dashboardViolationSub', stats.today_violations + ' tercatat hari ini');
+  setText('dashboardBlockedCount', stats.blocked_students);
+  setText('dashboardBlockedSub', 'Sesi berstatus dikeluarkan/terblokir');
+
+  setText('dashboardTotalStudents', stats.total_students);
+  setText('dashboardTotalExams', stats.total_exams);
+  setText('dashboardTotalViolations', stats.total_violations);
+  setText('dashboardTotalSessions', stats.active_sessions);
+
+  const examContainer = document.getElementById('dashboardTodayExams');
+  if (examContainer) {
+    const exams = data.today_exams || [];
+    examContainer.innerHTML = exams.length ? exams.map(exam => {
+      const ongoing = exam.status === 'Berlangsung';
+      const finished = exam.status === 'Selesai';
+      const badgeClass = ongoing ? 'bg-emerald-100 text-emerald-700' : (finished ? 'bg-slate-100 text-slate-500' : 'bg-blue-100 text-blue-700');
+      const iconClass = ongoing ? 'bg-emerald-100 text-emerald-600' : 'bg-indigo-100 text-indigo-600';
+      return `
+        <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3">
+          <div class="flex min-w-0 items-center gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${iconClass}">
+              <i data-lucide="book-open" class="h-5 w-5"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="truncate text-xs font-bold text-slate-800">${dashboardEscape(exam.subject)}</p>
+              <p class="text-[10px] text-slate-400">${dashboardEscape(exam.start_time)} - ${dashboardEscape(exam.end_time)} · ${dashboardEscape(exam.target_class)}</p>
+            </div>
+          </div>
+          <span class="shrink-0 rounded-full px-2.5 py-1 text-[9px] font-bold ${badgeClass}">${dashboardEscape(exam.status)}</span>
+        </div>`;
+    }).join('') : '<div class="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400">Tidak ada jadwal ujian hari ini.</div>';
+  }
+
+  const activityContainer = document.getElementById('dashboardRecentActivities');
+  if (activityContainer) {
+    const activities = data.recent_activities || [];
+    activityContainer.innerHTML = activities.length ? activities.map(activity => {
+      const violation = activity.type === 'violation';
+      const icon = violation ? 'triangle-alert' : 'activity';
+      const color = violation ? 'bg-amber-50 text-amber-600' : 'bg-indigo-50 text-indigo-600';
+      return `
+        <div class="flex gap-3">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${color}">
+            <i data-lucide="${icon}" class="h-4 w-4"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] font-medium leading-snug text-slate-700">${dashboardEscape(activity.title)}</p>
+            <p class="mt-0.5 text-[9px] text-slate-400">${dashboardEscape(activity.detail)} ${activity.detail ? '· ' : ''}${dashboardRelativeTime(activity.timestamp)}</p>
+          </div>
+        </div>`;
+    }).join('') : '<p class="py-6 text-center text-xs text-slate-400">Belum ada aktivitas terbaru.</p>';
+  }
+
+  const updatedAt = document.getElementById('dashboardUpdatedAt');
+  if (updatedAt) updatedAt.textContent = 'Diperbarui ' + new Date(data.generated_at || Date.now()).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+  if (window.lucide) lucide.createIcons();
+}
+
+async function loadDashboard(showLoading = false) {
+  const user = JSON.parse(localStorage.getItem('smart_exam_user') || 'null');
+  if (!user || !user.school_npsn) {
     window.location.href = 'index.html';
     return;
   }
+  if (dashboardRequestInProgress) return;
+  dashboardRequestInProgress = true;
 
-  // =========================
-  // OPTIMISTIC UI LOAD (INSTAN)
-  // =========================
-  if(user.school_name) {
+  if (user.school_name) {
     const schoolNameEl = document.getElementById('schoolName');
-    if(schoolNameEl) schoolNameEl.innerText = user.school_name;
+    if (schoolNameEl) schoolNameEl.innerText = user.school_name;
   }
-  
-  if(user.plan_type) {
+  if (user.plan_type) {
     const planBadgeEl = document.getElementById('planBadge');
-    if(planBadgeEl) planBadgeEl.innerText = user.plan_type.toUpperCase() + ' PLAN';
-
-    if(user.plan_type.toLowerCase().trim() === 'premium'){
+    if (planBadgeEl) planBadgeEl.innerText = user.plan_type.toUpperCase() + ' PLAN';
+    if (user.plan_type.toLowerCase().trim() === 'premium') {
       document.getElementById('upgradeCard')?.remove();
       document.getElementById('liveLock')?.remove();
       document.getElementById('violationLock')?.remove();
-
       document.getElementById('liveSessionMenu')?.classList.remove('text-slate-500');
       document.getElementById('liveSessionMenu')?.classList.add('text-slate-700');
       document.getElementById('violationMenu')?.classList.remove('text-slate-500');
@@ -38,27 +120,54 @@ async function loadDashboard() {
   }
 
   try {
-    const result = await apiRequest({
-        action:'getDashboard',
-        school_npsn: user.school_npsn
-    });
-
-    console.log(result);
-
-    if(!result.success){
-      console.warn(result.message || 'Gagal memuat data statistik terbaru');
+    const result = await apiRequest({ action: 'getDashboard', school_npsn: user.school_npsn });
+    if (!result || !result.success) {
+      console.warn((result && result.message) || 'Gagal memuat data dashboard.');
+      const status = document.getElementById('dashboardConnectionStatus');
+      if (status) status.textContent = 'Gagal memperbarui';
       return;
     }
 
-    const school = result?.data?.school || {};
-    
-    if(school.school_name && school.plan_type) {
-        user.school_name = school.school_name;
-        user.plan_type = school.plan_type;
-        localStorage.setItem('smart_exam_user', JSON.stringify(user));
+    const data = result.data || {};
+    const school = data.school || {};
+    if (school.school_name) {
+      user.school_name = school.school_name;
+      const schoolNameEl = document.getElementById('schoolName');
+      if (schoolNameEl) schoolNameEl.textContent = school.school_name;
     }
-
-  } catch(err){
-    console.error(err);
+    if (school.plan_type) {
+      user.plan_type = school.plan_type;
+      localStorage.setItem('smart_exam_user', JSON.stringify(user));
+    }
+    renderDashboardData(data);
+    const status = document.getElementById('dashboardConnectionStatus');
+    if (status) status.textContent = 'Terhubung · pembaruan otomatis 10 detik';
+  } catch (err) {
+    console.error('Dashboard refresh error:', err);
+    const status = document.getElementById('dashboardConnectionStatus');
+    if (status) status.textContent = 'Koneksi terganggu';
+  } finally {
+    dashboardRequestInProgress = false;
   }
 }
+
+function startDashboardAutoRefresh() {
+  if (dashboardRefreshTimer) clearInterval(dashboardRefreshTimer);
+  loadDashboard(true);
+  dashboardRefreshTimer = setInterval(() => {
+    if (!document.hidden) loadDashboard(false);
+  }, DASHBOARD_REFRESH_INTERVAL);
+}
+
+function stopDashboardAutoRefresh() {
+  if (dashboardRefreshTimer) {
+    clearInterval(dashboardRefreshTimer);
+    dashboardRefreshTimer = null;
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && document.getElementById('view-dashboard')) loadDashboard(false);
+});
+
+startDashboardAutoRefresh();
