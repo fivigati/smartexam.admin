@@ -88,10 +88,16 @@ function checkSchoolQuota(schoolNpsn, resource, incomingCount) {
   const limits = getPlanLimits(plan);
   const limit = limits[resource];
   if (limit === null || limit === undefined) return { allowed: true, plan: limits };
-  const sheetName = resource === 'students' ? CONFIG.SHEETS.STUDENTS : CONFIG.SHEETS.EXAMS;
+  const sheetNames = {
+    students: CONFIG.SHEETS.STUDENTS,
+    exams: CONFIG.SHEETS.EXAMS,
+    sessions: CONFIG.SHEETS.LIVE_SESSIONS
+  };
+  const labels = { students: 'siswa', exams: 'jadwal ujian', sessions: 'sesi tersimpan' };
+  if (!sheetNames[resource]) throw new Error('Jenis kuota tidak dikenal: ' + resource);
+  const sheetName = sheetNames[resource];
   const current = countSchoolRows(sheetName, schoolNpsn);
   if (current + Number(incomingCount || 1) > limit) {
-    const labels = { students: 'siswa', exams: 'jadwal ujian' };
     return {
       allowed: false,
       current: current,
