@@ -693,8 +693,9 @@
   }
   
   function logout() {
+    // Hapus sesi admin, lalu kembali ke halaman login pada situs yang sama.
     localStorage.removeItem('smart_exam_user');
-    window.location.href = 'https://fivigati.github.io/admin/';
+    window.location.replace(new URL('index.html', window.location.href).href);
   }
   function toggleSidebar() {
   const sidebar = document.getElementById('sidebar');
