@@ -30,23 +30,40 @@ function now() {
 
 
 function getSchoolPlan(schoolNpsn) {
+  const npsn = String(schoolNpsn || '').trim();
   const users = getSheet(CONFIG.SHEETS.USERS).getDataRange().getValues();
-  if (!users.length) return 'free';
-  const headers = users[0].map(value => String(value).trim().toLowerCase());
-  const npsnIndex = headers.indexOf('school_npsn');
-  const planIndex = headers.indexOf('plan_type');
-  if (npsnIndex < 0 || planIndex < 0) return 'free';
-  for (let i = 1; i < users.length; i++) {
-    if (String(users[i][npsnIndex]).trim() === String(schoolNpsn).trim()) {
-      return String(users[i][planIndex] || 'free').trim().toLowerCase();
+  if (users.length) {
+    const headers = users[0].map(value => String(value).trim().toLowerCase());
+    const npsnIndex = headers.indexOf('school_npsn');
+    const planIndex = headers.indexOf('plan_type');
+    if (npsnIndex >= 0 && planIndex >= 0) {
+      for (let i = 1; i < users.length; i++) {
+        if (String(users[i][npsnIndex]).trim() === npsn && users[i][planIndex]) {
+          return String(users[i][planIndex]).trim().toLowerCase();
+        }
+      }
+    }
+  }
+
+  // Registrasi awal menyimpan plan_type pada sheet schools.
+  const schools = getSheet(CONFIG.SHEETS.SCHOOLS).getDataRange().getValues();
+  if (schools.length) {
+    const headers = schools[0].map(value => String(value).trim().toLowerCase());
+    const npsnIndex = headers.indexOf('npsn') >= 0 ? headers.indexOf('npsn') : headers.indexOf('school_npsn');
+    const planIndex = headers.indexOf('plan_type');
+    if (npsnIndex >= 0 && planIndex >= 0) {
+      for (let i = 1; i < schools.length; i++) {
+        if (String(schools[i][npsnIndex]).trim() === npsn && schools[i][planIndex]) {
+          return String(schools[i][planIndex]).trim().toLowerCase();
+        }
+      }
     }
   }
   return 'free';
 }
-
 function getPlanLimits(planType) {
-  const premium = String(planType || '').toLowerCase() === 'premium' ||
-    String(planType || '').toLowerCase() === 'pro';
+  const normalizedPlan = String(planType || '').toLowerCase();
+  const premium = normalizedPlan.indexOf('premium') >= 0 || normalizedPlan === 'pro';
   return premium
     ? { plan_type: 'premium', students: null, sessions: null, exams: null }
     : { plan_type: 'free', students: 100, sessions: 200, exams: 1 };
