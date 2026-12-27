@@ -11,7 +11,7 @@ function getStudents(data) {
     if (String(row[1]).trim() !== schoolNpsn) continue;
     const item = {};
     headers.forEach((header, index) => {
-      const key = String(header).trim().toLowerCase().replace(/\\s+/g, '_');
+      const key = String(header).trim().toLowerCase().replace(/\s+/g, '_');
       item[key] = row[index];
     });
     result.push(item);
@@ -53,7 +53,7 @@ function deleteStudent(data) {
 function editStudent(data) {
   const sheet = getSheet(CONFIG.SHEETS.STUDENTS);
   const values = sheet.getDataRange().getValues();
-  const headers = values[0].map(value => String(value).trim().toLowerCase().replace(/\\s+/g, '_'));
+  const headers = values[0].map(value => String(value).trim().toLowerCase().replace(/\s+/g, '_'));
   const nisnIdx = headers.indexOf('nisn');
   const npsnIdx = headers.indexOf('school_npsn');
   const picIdx = headers.indexOf('pic_url');
