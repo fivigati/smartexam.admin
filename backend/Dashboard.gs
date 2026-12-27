@@ -81,7 +81,7 @@ function getDashboard(data) {
       end_time: endTime,
       status: status
     };
-  }).filter(exam => /^\\d{4}-\\d{2}-\\d{2}$/.test(exam.exam_date))
+  }).filter(exam => /^\d{4}-\d{2}-\d{2}$/.test(exam.exam_date))
     .sort((a, b) => a.exam_date.localeCompare(b.exam_date) || a.start_time.localeCompare(b.start_time));
   const todayExams = allExams.filter(exam => exam.exam_date === todayKey);
 
