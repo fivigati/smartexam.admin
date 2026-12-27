@@ -14,6 +14,9 @@ async function loadSchoolSettings() {
   const isFree = schoolSettingsPlan === 'free';
   const settings = response.settings || {};
   const limits = response.plan || {};
+  document.getElementById('planLimitStudents').textContent = isFree ? '100' : (limits.students == null ? 'Sesuai paket' : limits.students);
+  document.getElementById('planLimitSessions').textContent = isFree ? '200' : (limits.sessions == null ? 'Sesuai paket' : limits.sessions);
+  document.getElementById('planLimitExams').textContent = isFree ? '1' : (limits.exams == null ? 'Sesuai paket' : limits.exams);
 
   document.getElementById('settingsPlanBadge').textContent = isFree ? 'FREE PLAN' : 'PREMIUM PLAN';
   document.getElementById('settingsLockBadge').classList.toggle('hidden', !isFree);
