@@ -638,10 +638,51 @@
 </div>
       
        
-        <div id="view-settings" class="page-view hidden">
-          <h2 class="text-2xl font-bold">Pengaturan Sistem</h2>
-          <p>Pengaturan profil sekolah dan akun admin.</p>
-        </div>
+        <div id="view-settings" class="page-view hidden space-y-5">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div><h3 class="text-lg font-extrabold text-slate-900">Paket & Pengaturan</h3><p class="mt-1 text-xs text-slate-500">Kelola kapasitas sekolah dan kebijakan keamanan ujian.</p></div>
+    <span id="settingsPlanBadge" class="rounded-full bg-indigo-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wide text-indigo-600">MEMUAT PAKET...</span>
+  </div>
+
+  <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="mb-4 flex items-center justify-between"><div><h4 class="text-sm font-extrabold text-slate-800">Batas Kapasitas Paket</h4><p class="mt-1 text-[10px] text-slate-400">Kapasitas tetap untuk paket Free.</p></div><i data-lucide="gauge" class="h-5 w-5 text-indigo-500"></i></div>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div class="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4"><p class="text-[10px] font-semibold text-slate-500">Maksimal Siswa</p><p class="mt-1 text-2xl font-black text-slate-900">100</p><p class="text-[10px] text-slate-400">Data siswa terdaftar</p></div>
+      <div class="rounded-xl border border-violet-100 bg-violet-50/50 p-4"><p class="text-[10px] font-semibold text-slate-500">Sesi Tersimpan</p><p class="mt-1 text-2xl font-black text-slate-900">200</p><p class="text-[10px] text-slate-400">Per sekolah</p></div>
+      <div class="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4"><p class="text-[10px] font-semibold text-slate-500">Jadwal Ujian</p><p class="mt-1 text-2xl font-black text-slate-900">1</p><p class="text-[10px] text-slate-400">Jadwal tersimpan</p></div>
+    </div>
+  </section>
+
+  <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-2"><div><h4 class="text-sm font-extrabold text-slate-800">Pengaturan Keamanan Ujian</h4><p id="settingsLockDescription" class="mt-1 text-[10px] text-slate-400">Konfigurasi keamanan sesuai paket sekolah.</p></div><span id="settingsLockBadge" class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[9px] font-bold text-amber-700"><i data-lucide="lock" class="h-3 w-3"></i> TERKUNCI</span></div>
+    <div class="divide-y divide-slate-100">
+      <div class="flex flex-wrap items-center justify-between gap-4 py-4">
+        <div class="min-w-0"><p class="text-xs font-bold text-slate-700">Batas Maksimal Pelanggaran</p><p class="mt-1 text-[10px] text-slate-400">Jumlah pelanggaran sebelum tindakan keamanan.</p></div>
+        <div class="flex items-center gap-2"><input id="settingMaxViolation" type="text" value="UNLIMITED" class="w-32 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-right text-xs font-bold text-slate-700 disabled:cursor-not-allowed" disabled><i data-lucide="lock" class="settings-lock-icon h-4 w-4 text-slate-400"></i></div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-4 py-4">
+        <div class="min-w-0"><p class="text-xs font-bold text-slate-700">Minimal Waktu Keluar</p><p class="mt-1 text-[10px] text-slate-400">Siswa dapat keluar kapan saja.</p></div>
+        <div class="flex items-center gap-2"><div class="relative"><input id="settingMinExit" type="number" min="0" value="0" class="w-32 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 pr-14 text-right text-xs font-bold text-slate-700 disabled:cursor-not-allowed" disabled><span class="pointer-events-none absolute right-3 top-2 text-[10px] text-slate-400">menit</span></div><i data-lucide="lock" class="settings-lock-icon h-4 w-4 text-slate-400"></i></div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-4 py-4">
+        <div class="min-w-0"><p class="text-xs font-bold text-slate-700">Auto Kick</p><p class="mt-1 text-[10px] text-slate-400">Pemblokiran otomatis berdasarkan aturan keamanan.</p></div>
+        <label class="inline-flex items-center gap-2"><input id="settingAutoKick" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600 disabled:cursor-not-allowed" disabled><span id="settingAutoKickText" class="text-[10px] font-bold text-slate-500">OFF</span><i data-lucide="lock" class="settings-lock-icon h-4 w-4 text-slate-400"></i></label>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-4 py-4">
+        <div class="min-w-0"><p class="text-xs font-bold text-slate-700">Izinkan Multi-device</p><p class="mt-1 text-[10px] text-slate-400">Mengizinkan siswa menggunakan lebih dari satu perangkat.</p></div>
+        <label class="inline-flex items-center gap-2"><input id="settingMultiDevice" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600 disabled:cursor-not-allowed" disabled><span id="settingMultiDeviceText" class="text-[10px] font-bold text-emerald-600">ON</span><i data-lucide="lock" class="settings-lock-icon h-4 w-4 text-slate-400"></i></label>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-4 py-4">
+        <div class="min-w-0"><p class="text-xs font-bold text-slate-700">Heartbeat Monitoring</p><p class="mt-1 text-[10px] text-slate-400">Memantau koneksi dan aktivitas sesi secara berkala.</p></div>
+        <label class="inline-flex items-center gap-2"><input id="settingHeartbeat" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600 disabled:cursor-not-allowed" disabled><span id="settingHeartbeatText" class="text-[10px] font-bold text-emerald-600">ON</span><i data-lucide="lock" class="settings-lock-icon h-4 w-4 text-slate-400"></i></label>
+      </div>
+    </div>
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+      <p id="settingsSaveHint" class="text-[10px] text-slate-400">Pengaturan paket Free ditetapkan oleh sistem.</p>
+      <button id="btnSaveSecuritySettings" onclick="saveSecuritySettings()" class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50" disabled><i data-lucide="save" class="h-4 w-4"></i> Simpan Pengaturan</button>
+    </div>
+  </section>
+</div>
 
       </div>
     </main>
@@ -653,6 +694,7 @@
 <script src="js/dashboard.js"></script>
 <script src="js/live-session.js"></script>
 <script src="js/violations.js"></script>
+<script src="js/settings.js"></script>
 
 <script>
   // Inisialisasi ikon Lucide
@@ -675,6 +717,8 @@
       targetView.classList.remove('hidden');
       targetView.classList.add('block');
     }
+
+    if (pageId === 'settings' && typeof loadSchoolSettings === 'function') loadSchoolSettings();
 
     // 3. DINAMIS TITLE & SUBTITLE
     const titleMap = {
