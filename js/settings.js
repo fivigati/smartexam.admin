@@ -17,7 +17,7 @@ async function loadSchoolSettings() {
   schoolSettingsPlan = String(response?.plan?.plan_type || user.plan_type || 'free').toLowerCase();
   const isFree = schoolSettingsPlan === 'free';
   const settings = backendReady ? (response.settings || fallbackSettings) : fallbackSettings;
-  const limits = response?.plan || { students: 100, sessions: 200, exams: 1 };
+  const limits = response?.plan || (isFree ? { students: 100, sessions: 200, exams: 1 } : { students: null, sessions: null, exams: null });
   document.getElementById('settingsBackendNotice').classList.toggle('hidden', backendReady);
   document.getElementById('planLimitStudents').textContent = isFree ? '100' : (limits.students == null ? 'Sesuai paket' : limits.students);
   document.getElementById('planLimitSessions').textContent = isFree ? '200' : (limits.sessions == null ? 'Sesuai paket' : limits.sessions);
