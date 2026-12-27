@@ -24,7 +24,7 @@ function renderDashboardData(data) {
   const setText = (id, value) => {
     const element = document.getElementById(id);
     if (!element) return;
-    if (value === null || value === undefined || value === '') { element.textContent = '0'; return; }
+    if (value === null || value === undefined || value === '') { element.textContent = '—'; return; }
     const numeric = typeof value === 'number' || (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value)));
     element.textContent = numeric ? Number(value).toLocaleString('id-ID') : String(value);
   };
