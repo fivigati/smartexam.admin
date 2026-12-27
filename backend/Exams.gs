@@ -37,6 +37,11 @@ function saveExams(data) {
   if (!data.school_npsn || !data.subject || !data.exam_date) {
     return jsonResponse({ success: false, message: 'Data jadwal belum lengkap.' });
   }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const quota = checkSchoolQuota(data.school_npsn, 'exams', 1);
+    if (!quota.allowed) return jsonResponse({ success: false, code: 'PLAN_LIMIT', message: quota.message, current: quota.current, limit: quota.limit });
   sheet.appendRow([
     'EXM-' + new Date().getTime() + Math.floor(Math.random() * 1000),
     String(data.school_npsn).trim(),
@@ -53,6 +58,9 @@ function saveExams(data) {
     now()
   ]);
   return jsonResponse({ success: true, message: 'Jadwal berhasil ditambahkan' });
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function editExam(data) {
