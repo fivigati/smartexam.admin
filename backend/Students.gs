@@ -20,12 +20,20 @@ function getStudents(data) {
 }
 
 function saveStudent(data) {
-  const sheet = getSheet(CONFIG.SHEETS.STUDENTS);
-  sheet.appendRow([
-    data.nisn, data.school_npsn, data.grade_level, data.full_name,
-    data.class_name, data.description, data.room_name, 'active', '', '', now()
-  ]);
-  return jsonResponse({ success: true, message: 'Siswa berhasil ditambahkan' });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const quota = checkSchoolQuota(data.school_npsn, 'students', 1);
+    if (!quota.allowed) return jsonResponse({ success: false, code: 'PLAN_LIMIT', message: quota.message, current: quota.current, limit: quota.limit });
+    const sheet = getSheet(CONFIG.SHEETS.STUDENTS);
+    sheet.appendRow([
+      data.nisn, data.school_npsn, data.grade_level, data.full_name,
+      data.class_name, data.description, data.room_name, 'active', '', '', now()
+    ]);
+    return jsonResponse({ success: true, message: 'Siswa berhasil ditambahkan' });
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function deleteStudent(data) {
@@ -134,6 +142,11 @@ function importStudents(data) {
 
   const schoolNpsn = String(data.school_npsn).trim();
   const gradeLevel = String(data.grade_level).trim();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const quota = checkSchoolQuota(schoolNpsn, 'students', students.length);
+    if (!quota.allowed) return jsonResponse({ success: false, code: 'PLAN_LIMIT', message: quota.message, current: quota.current, limit: quota.limit });
   const timestamp = now();
   const rows = students.map(student => [
     String(student.nisn || '').trim(),
@@ -153,4 +166,7 @@ function importStudents(data) {
   const lastRow = Math.max(sheet.getLastRow(), 1);
   sheet.getRange(lastRow + 1, 1, rows.length, 11).setValues(rows);
   return jsonResponse({ success: true, message: `${rows.length} data siswa berhasil diimpor` });
+  } finally {
+    lock.releaseLock();
+  }
 }
