@@ -133,6 +133,9 @@ function deleteAllViolations(data) {
     const studentNisnIdx = studentHeaders.indexOf('nisn');
     const studentNpsnIdx = studentHeaders.indexOf('school_npsn');
     const statusIdx = studentHeaders.indexOf('account_status');
+    if (studentNisnIdx < 0 || studentNpsnIdx < 0) {
+      return jsonResponse({ success: false, message: 'Kolom nisn atau school_npsn tidak ditemukan pada STUDENTS.' });
+    }
 
     for (let i = 1; i < studentValues.length; i++) {
       if (String(studentValues[i][studentNpsnIdx]).trim() !== schoolNpsn) continue;
