@@ -149,14 +149,14 @@ function deleteAllViolations(data) {
 }
 
 function getSchoolConfig(data) {
-  const schoolNpsp = String(data.school_npsn || '').trim();
+  const schoolNpsn = String(data.school_npsn || '').trim();
   const sheet = getSheet(CONFIG.SHEETS.SCHOOLS);
   const values = sheet.getDataRange().getValues();
   if (!values.length) return jsonResponse({ success: false, message: 'Data sekolah tidak ditemukan.' });
   const headers = values[0];
   const npsnIdx = headers.indexOf('npsn');
   if (npsnIdx < 0) return jsonResponse({ success: false, message: 'Kolom npsn tidak ditemukan.' });
-  const schoolRow = values.slice(1).find(row => String(row[npsnIdx]).trim() === schoolNpsp);
+  const schoolRow = values.slice(1).find(row => String(row[npsnIdx]).trim() === schoolNpsn);
   if (!schoolRow) return jsonResponse({ success: false, message: 'Sekolah tidak ditemukan.' });
   const config = {};
   headers.forEach((header, index) => { config[header] = schoolRow[index]; });
