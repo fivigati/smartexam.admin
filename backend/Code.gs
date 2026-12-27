@@ -1,60 +1,41 @@
 function doPost(e) {
   try {
-
     const body = getPostData(e);
     const action = body.action;
 
-    switch(action) {
+    switch (action) {
+      case 'login': return login(body);
+      case 'getSchoolConfig': return getSchoolConfig(body);
+      case 'getDashboard': return getDashboard(body);
 
-  case 'login':
-    return login(body);
+      case 'getStudents': return getStudents(body);
+      case 'saveStudent': return saveStudent(body);
+      case 'editStudent': return editStudent(body);
+      case 'deleteStudent': return deleteStudent(body);
+      case 'deleteBulkStudents': return deleteBulkStudents(body);
+      case 'importStudents': return importStudents(body);
 
-  case 'getDashboard':
-    return getDashboard(body);
+      case 'getExams': return getExams(body);
+      case 'saveExams': return saveExams(body);
+      case 'editExam': return editExam(body);
+      case 'deleteExam': return deleteExam(body);
+      case 'deleteBulkExams': return deleteBulkExams(body);
 
-  case 'getStudents':
-    return getStudents(body);
+      case 'getLiveSessions': return getLiveSessions(body);
+      case 'deleteSession': return deleteSession(body);
+      case 'deleteAllSessions': return deleteAllSessions(body);
 
-  case 'saveStudent':
-    return saveStudent(body);
+      case 'getViolations': return getViolations(body);
+      case 'resetViolationStudent': return resetViolationStudent(body);
+      case 'deleteAllViolations': return deleteAllViolations(body);
 
-  case 'deleteStudent':
-    return deleteStudent(body);
-
-  // LIVE SESSION
-  case 'getLiveSessions':
-    return getLiveSessions(body);
-
-  case 'deleteSession':
-    return deleteSession(body);
-
-  case 'deleteAllSessions':
-    return deleteAllSessions(body);
-
-  // VIOLATIONS
-  case 'getViolations':
-  return getViolations(body);
-
-  case 'resetViolationStudent':
-  return resetViolationStudent(body);
-
-  case 'deleteAllViolations':
-  return deleteAllViolations(body);
-
-  default:
+      default:
+        return jsonResponse({ success: false, message: 'Invalid action' });
+    }
+  } catch (err) {
     return jsonResponse({
       success: false,
-      message: 'Invalid action'
+      error: err && err.message ? err.message : String(err)
     });
-
-}
-
-  } catch(err) {
-
-    return jsonResponse({
-      success: false,
-      error: err.toString()
-    });
-
   }
 }
