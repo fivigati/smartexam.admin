@@ -85,13 +85,13 @@
     .dashboard-activity-row:hover{background:#fafaff;border-color:#eef2ff}
     .dashboard-activity-icon{box-shadow:0 3px 8px rgba(15,23,42,.05)}
 
-    .dashboard-summary-micro{min-width:0;padding:10px 9px 8px;border-radius:11px}
+    .dashboard-summary-micro{min-width:0;padding:10px 12px;border-radius:11px}
     .dashboard-summary-micro .flex.items-center.gap-2{flex-direction:row;align-items:center;gap:8px}
     .dashboard-summary-micro .dashboard-mini-icon{width:30px;height:30px;border-radius:9px}
     .dashboard-summary-micro .dashboard-mini-icon svg{width:13px;height:13px}
     .dashboard-summary-micro p:first-child{font-size:8px;line-height:1.25;white-space:normal}
     .dashboard-summary-micro p.text-lg{font-size:16px;line-height:1.1}
-    .dashboard-summary-micro .summary-track{height:3px;margin-top:9px}
+    .dashboard-summary-micro .summary-track{height:3px;margin-top:8px}
     @media(max-width:420px){.dashboard-summary-micro{padding:7px 5px}.dashboard-summary-micro p.text-lg{font-size:14px}}
 </style>
 </head>
@@ -264,7 +264,7 @@
         <div class="flex items-center gap-3"><div class="dashboard-heading-icon bg-emerald-100 text-emerald-600"><i data-lucide="chart-no-axes-combined" class="h-4 w-4"></i></div><div><h3 class="text-sm font-extrabold text-slate-900">Ringkasan Sistem</h3><p class="mt-0.5 text-[10px] text-slate-500">Data sekolah tersimpan.</p></div></div>
         <span id="planBadge" class="rounded-lg bg-indigo-50 px-2.5 py-1 text-[9px] font-black uppercase text-indigo-600">Loading...</span>
       </div>
-      <div class="grid grid-cols-4 gap-2">
+      <div class="grid grid-cols-1 gap-2">
         <div class="dashboard-summary dashboard-summary-compact dashboard-summary-micro summary-indigo"><div class="flex items-center gap-2"><div class="dashboard-mini-icon bg-indigo-100 text-indigo-600"><i data-lucide="database" class="h-4 w-4"></i></div><div class="min-w-0"><p class="text-[9px] font-semibold text-slate-500">Total Siswa</p><p id="dashboardTotalStudents" class="mt-0.5 text-lg font-black leading-tight text-slate-900">—</p></div></div><div class="summary-track"><div></div></div></div>
         <div class="dashboard-summary dashboard-summary-compact dashboard-summary-micro summary-emerald"><div class="flex items-center gap-2"><div class="dashboard-mini-icon bg-emerald-100 text-emerald-600"><i data-lucide="calendar-days" class="h-4 w-4"></i></div><div class="min-w-0"><p class="text-[9px] font-semibold text-slate-500">Jadwal Ujian</p><p id="dashboardTotalExams" class="mt-0.5 text-lg font-black leading-tight text-slate-900">—</p></div></div><div class="summary-track"><div></div></div></div>
         <div class="dashboard-summary dashboard-summary-compact dashboard-summary-micro summary-amber"><div class="flex items-center gap-2"><div class="dashboard-mini-icon bg-amber-100 text-amber-600"><i data-lucide="shield-alert" class="h-4 w-4"></i></div><div class="min-w-0"><p class="text-[9px] font-semibold text-slate-500">Pelanggaran</p><p id="dashboardTotalViolations" class="mt-0.5 text-lg font-black leading-tight text-slate-900">—</p></div></div><div class="summary-track"><div></div></div></div>
