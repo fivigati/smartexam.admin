@@ -47,7 +47,7 @@ function updateStudentStatus(nisn, schoolNpsn, status) {
   const sheet = getSheet(CONFIG.SHEETS.STUDENTS);
   const values = sheet.getDataRange().getValues();
   if (!values.length) return;
-  const headers = values[0].map(value => String(value).trim().toLowerCase().replace(/\\s+/g, '_'));
+  const headers = values[0].map(value => String(value).trim().toLowerCase().replace(/\s+/g, '_'));
   const nisnIdx = headers.indexOf('nisn');
   const npsnIdx = headers.indexOf('school_npsn');
   const statusIdx = headers.indexOf('account_status');
@@ -68,7 +68,7 @@ function updateLiveSessionViolation(nisn, schoolNpsn, count) {
   const sheet = getSheet(CONFIG.SHEETS.LIVE_SESSIONS);
   const values = sheet.getDataRange().getValues();
   if (!values.length) return;
-  const headers = values[0].map(value => String(value).trim().toLowerCase().replace(/\\s+/g, '_'));
+  const headers = values[0].map(value => String(value).trim().toLowerCase().replace(/\s+/g, '_'));
   const nisnIdx = headers.indexOf('student_nisn');
   const npsnIdx = headers.indexOf('school_npsn');
   const countIdx = headers.indexOf('violation_count');
@@ -91,7 +91,7 @@ function resetViolationStudent(data) {
   const values = sheet.getDataRange().getValues();
   if (!values.length) return jsonResponse({ success: true, message: 'Tidak ada log pelanggaran.' });
 
-  const headers = values[0].map(value => String(value).trim().toLowerCase().replace(/\\s+/g, '_'));
+  const headers = values[0].map(value => String(value).trim().toLowerCase().replace(/\s+/g, '_'));
   const nisnIdx = headers.indexOf('student_nisn');
   const npsnIdx = headers.indexOf('school_npsn');
   if (nisnIdx < 0 || npsnIdx < 0) {
@@ -120,7 +120,7 @@ function deleteAllViolations(data) {
   const violationValues = violationSheet.getDataRange().getValues();
   if (violationValues.length > 0) {
     const violationHeaders = violationValues[0].map(value =>
-      String(value).trim().toLowerCase().replace(/\\s+/g, '_')
+      String(value).trim().toLowerCase().replace(/\s+/g, '_')
     );
     const violationNpsnIdx = violationHeaders.indexOf('school_npsn');
     if (violationNpsnIdx < 0) {
@@ -139,7 +139,7 @@ function deleteAllViolations(data) {
   const studentValues = studentSheet.getDataRange().getValues();
   if (studentValues.length > 0) {
     const studentHeaders = studentValues[0].map(value =>
-      String(value).trim().toLowerCase().replace(/\\s+/g, '_')
+      String(value).trim().toLowerCase().replace(/\s+/g, '_')
     );
     const studentNisnIdx = studentHeaders.indexOf('nisn');
     const studentNpsnIdx = studentHeaders.indexOf('school_npsn');
