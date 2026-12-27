@@ -6,6 +6,17 @@ function getViolations(data) {
   if (!values.length) return jsonResponse({ success: true, data: [] });
 
   const headers = values[0].map(value => String(value).trim());
+  const examSheet = getSheet(CONFIG.SHEETS.EXAMS);
+  const examValues = examSheet.getDataRange().getValues();
+  const examHeaders = examValues.length ? examValues[0].map(value => String(value).trim()) : [];
+  const examIdIdx = examHeaders.indexOf('id');
+  const subjectIdx = examHeaders.indexOf('subject');
+  const examMap = {};
+  if (examIdIdx >= 0 && subjectIdx >= 0) {
+    for (let i = 1; i < examValues.length; i++) {
+      examMap[String(examValues[i][examIdIdx]).trim()] = examValues[i][subjectIdx];
+    }
+  }
   const npsnIdx = headers.indexOf('school_npsn');
   const dateIdx = headers.indexOf('created_at');
   if (npsnIdx < 0) return jsonResponse({ success: false, message: 'Kolom school_npsn tidak ditemukan.' });
@@ -25,7 +36,7 @@ function getViolations(data) {
 
     const item = {};
     headers.forEach((header, index) => { item[header] = row[index]; });
-    item.subject_name = item.exam_id || '-';
+    item.subject_name = examMap[String(item.exam_id || '').trim()] || item.exam_id || '-';
     result.push(item);
   }
   result.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
