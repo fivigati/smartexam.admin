@@ -45,26 +45,42 @@ function renderDashboardData(data) {
 
   const examContainer = document.getElementById('dashboardTodayExams');
   if (examContainer) {
-    const exams = data.today_exams || [];
-    examContainer.innerHTML = exams.length ? exams.map(exam => {
+    const exams = (data.all_exams || data.today_exams || []).slice().sort((a, b) =>
+      String(a.exam_date || '').localeCompare(String(b.exam_date || '')) ||
+      String(a.start_time || '').localeCompare(String(b.start_time || ''))
+    );
+    const visibleExams = exams.slice(0, 12);
+    const dateLabel = value => {
+      const parts = String(value || '').split('-').map(Number);
+      if (parts.length !== 3 || !parts.every(Number.isFinite)) return { day: '--', month: '—', full: 'Tanggal tidak tersedia' };
+      const date = new Date(parts[0], parts[1] - 1, parts[2]);
+      return {
+        day: String(parts[2]).padStart(2, '0'),
+        month: date.toLocaleDateString('id-ID', { month: 'short' }).replace('.', ''),
+        full: date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+      };
+    };
+    examContainer.innerHTML = visibleExams.length ? visibleExams.map(exam => {
       const ongoing = exam.status === 'Berlangsung';
       const finished = exam.status === 'Selesai';
       const badgeClass = ongoing ? 'bg-emerald-100 text-emerald-700' : (finished ? 'bg-slate-100 text-slate-500' : 'bg-blue-100 text-blue-700');
       const iconClass = ongoing ? 'bg-emerald-100 text-emerald-600' : 'bg-indigo-100 text-indigo-600';
+      const date = dateLabel(exam.exam_date);
       return `
-        <div class="dashboard-exam-row flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-white p-3.5">
-          <div class="flex min-w-0 items-center gap-3">
-            <div class="dashboard-exam-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconClass}">
-              <i data-lucide="book-open" class="h-5 w-5"></i>
-            </div>
-            <div class="min-w-0">
-              <p class="truncate text-xs font-bold text-slate-800">${dashboardEscape(exam.subject)}</p>
-              <p class="text-[10px] text-slate-400">${dashboardEscape(exam.start_time)} - ${dashboardEscape(exam.end_time)} · ${dashboardEscape(exam.target_class)}</p>
-            </div>
+        <div class="dashboard-exam-row flex items-center gap-3 rounded-xl border border-slate-100 bg-white p-3">
+          <div class="dashboard-date-tile flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl">
+            <span class="text-base font-black leading-none">${date.day}</span>
+            <span class="mt-1 text-[9px] font-bold uppercase">${dashboardEscape(date.month)}</span>
           </div>
-          <span class="shrink-0 rounded-full px-2.5 py-1 text-[9px] font-bold ${badgeClass}">${dashboardEscape(exam.status)}</span>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-xs font-bold text-slate-800">${dashboardEscape(exam.subject)}</p>
+            <p class="mt-1 truncate text-[10px] text-slate-500">${dashboardEscape(exam.target_class)} · ${dashboardEscape(exam.start_time)}–${dashboardEscape(exam.end_time)}</p>
+            <p class="mt-0.5 text-[9px] text-slate-400">${dashboardEscape(date.full)}</p>
+          </div>
+          <span class="shrink-0 rounded-full px-2 py-1 text-[9px] font-bold ${badgeClass}">${dashboardEscape(exam.status)}</span>
         </div>`;
-    }).join('') : '<div class="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400">Tidak ada jadwal ujian hari ini.</div>';
+    }).join('') + (exams.length > visibleExams.length ? `<p class="pt-1 text-center text-[10px] font-semibold text-indigo-600">+${exams.length - visibleExams.length} jadwal lainnya · lihat Manajemen Ujian</p>` : '')
+      : '<div class="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400">Belum ada jadwal ujian yang tersimpan.</div>';
   }
 
   const activityContainer = document.getElementById('dashboardRecentActivities');
