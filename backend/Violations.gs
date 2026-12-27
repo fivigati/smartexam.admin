@@ -1,175 +1,146 @@
 function getViolations(data) {
+  const schoolNpsn = String(data.school_npsn || '').trim();
+  const filterDate = String(data.date || '').trim();
+  const sheet = getSheet(CONFIG.SHEETS.VIOLATIONS);
+  const values = sheet.getDataRange().getValues();
+  if (!values.length) return jsonResponse({ success: true, data: [] });
 
-  const schoolNpsn =
-    String(data.school_npsn).trim();
+  const headers = values[0].map(value => String(value).trim());
+  const npsnIdx = headers.indexOf('school_npsn');
+  const dateIdx = headers.indexOf('created_at');
+  if (npsnIdx < 0) return jsonResponse({ success: false, message: 'Kolom school_npsn tidak ditemukan.' });
 
-  const violationsSheet =
-    getSheet(CONFIG.SHEETS.VIOLATIONS);
+  const result = [];
+  for (let i = 1; i < values.length; i++) {
+    const row = values[i];
+    if (String(row[npsnIdx]).trim() !== schoolNpsn) continue;
 
-  const examsSheet =
-    getSheet(CONFIG.SHEETS.EXAMS);
-
-  const violationValues =
-    violationsSheet.getDataRange().getValues();
-
-  const examValues =
-    examsSheet.getDataRange().getValues();
-
-  const violationHeaders =
-    violationValues[0];
-
-// =========================
-// HEADER EXAMS
-// =========================
-const examHeaders =
-  examValues[0];
-
-// =========================
-// INDEX EXAMS
-// =========================
-const examIdIndex =
-  examHeaders.indexOf('id');
-
-const subjectIndex =
-  examHeaders.indexOf('subject');
-
-// =========================
-// MAP EXAM
-// =========================
-let examMap = {};
-
-for(let i = 1; i < examValues.length; i++){
-
-  const row = examValues[i];
-
-  const examId =
-    String(
-      row[examIdIndex]
-    ).trim();
-
-  const subject =
-    String(
-      row[subjectIndex]
-    ).trim();
-
-  examMap[examId] =
-    subject;
-
-}
-
-  let result = [];
-
-  for(let i = 1; i < violationValues.length; i++){
-
-    const row = violationValues[i];
-
-    if(
-      String(row[1]).trim() !== schoolNpsn
-    ) continue;
-
-    let obj = {};
-
-    violationHeaders.forEach((header,index)=>{
-
-      obj[header] = row[index];
-
-    });
-
-    // SUBJECT
-    obj.subject =
-    result.push(obj);
+    const createdAt = row[dateIdx];
+    if (filterDate && dateIdx >= 0) {
+      const date = createdAt instanceof Date
+        ? Utilities.formatDate(createdAt, Session.getScriptTimeZone(), 'yyyy-MM-dd')
+        : String(createdAt || '').slice(0, 10);
+      if (date !== filterDate) continue;
     }
 
-  // SORT TERBARU
-  result.sort((a,b)=>{
-
-    return new Date(b.created_at)
-      -
-      new Date(a.created_at);
-
-  });
-
-  return jsonResponse({
-
-    success:true,
-    data:result
-
-  });
-
+    const item = {};
+    headers.forEach((header, index) => { item[header] = row[index]; });
+    item.subject_name = item.exam_id || '-';
+    result.push(item);
+  }
+  result.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  return jsonResponse({ success: true, data: result });
 }
-function resetViolationStudent(data){
 
-  const sheet =
-    getSheet(CONFIG.SHEETS.VIOLATIONS);
+function updateStudentStatus(nisn, schoolNpsn, status) {
+  const sheet = getSheet(CONFIG.SHEETS.STUDENTS);
+  const values = sheet.getDataRange().getValues();
+  if (!values.length) return;
+  const headers = values[0].map(value => String(value).trim().toLowerCase().replace(/\\s+/g, '_'));
+  const nisnIdx = headers.indexOf('nisn');
+  const npsnIdx = headers.indexOf('school_npsn');
+  const statusIdx = headers.indexOf('account_status');
+  if (nisnIdx < 0 || npsnIdx < 0 || statusIdx < 0) return;
 
-  const values =
-    sheet.getDataRange().getValues();
-
-  for(let i = values.length - 1; i >= 1; i--){
-
-    const nisn =
-      String(values[i][2]).trim();
-
-    const schoolNpsn =
-      String(values[i][1]).trim();
-
-    if(
-
-      nisn ===
-      String(data.student_nisn).trim()
-
-      &&
-
-      schoolNpsn ===
-      String(data.school_npsn).trim()
-
-    ){
-
-      sheet.deleteRow(i + 1);
-
+  for (let i = 1; i < values.length; i++) {
+    if (
+      String(values[i][nisnIdx]).trim() === String(nisn).trim() &&
+      String(values[i][npsnIdx]).trim() === String(schoolNpsn).trim()
+    ) {
+      sheet.getRange(i + 1, statusIdx + 1).setValue(status);
+      break;
     }
+  }
+}
 
+function updateLiveSessionViolation(nisn, schoolNpsn, count) {
+  const sheet = getSheet(CONFIG.SHEETS.LIVE_SESSIONS);
+  const values = sheet.getDataRange().getValues();
+  if (!values.length) return;
+  const headers = values[0].map(value => String(value).trim().toLowerCase().replace(/\\s+/g, '_'));
+  const nisnIdx = headers.indexOf('student_nisn');
+  const npsnIdx = headers.indexOf('school_npsn');
+  const countIdx = headers.indexOf('violation_count');
+  if (nisnIdx < 0 || npsnIdx < 0 || countIdx < 0) return;
+
+  for (let i = 1; i < values.length; i++) {
+    if (
+      String(values[i][nisnIdx]).trim() === String(nisn).trim() &&
+      String(values[i][npsnIdx]).trim() === String(schoolNpsn).trim()
+    ) {
+      sheet.getRange(i + 1, countIdx + 1).setValue(count);
+    }
+  }
+}
+
+function resetViolationStudent(data) {
+  const nisn = String(data.student_nisn || '').trim();
+  const npsn = String(data.school_npsn || '').trim();
+  const sheet = getSheet(CONFIG.SHEETS.VIOLATIONS);
+  const values = sheet.getDataRange().getValues();
+  if (!values.length) return jsonResponse({ success: true, message: 'Tidak ada log pelanggaran.' });
+
+  const headers = values[0].map(value => String(value).trim().toLowerCase().replace(/\\s+/g, '_'));
+  const nisnIdx = headers.indexOf('student_nisn');
+  const npsnIdx = headers.indexOf('school_npsn');
+  if (nisnIdx < 0 || npsnIdx < 0) {
+    return jsonResponse({ success: false, message: 'Kolom student_nisn atau school_npsn tidak ditemukan.' });
   }
 
-  return jsonResponse({
-
-    success:true,
-    message:'Pelanggaran siswa berhasil direset'
-
-  });
-
-}
-function deleteAllViolations(data){
-
-  const sheet =
-    getSheet(CONFIG.SHEETS.VIOLATIONS);
-
-  const values =
-    sheet.getDataRange().getValues();
-
-  for(let i = values.length - 1; i >= 1; i--){
-
-    const schoolNpsn =
-      String(values[i][1]).trim();
-
-    if(
-
-      schoolNpsn ===
-      String(data.school_npsn).trim()
-
-    ){
-
+  let deleted = 0;
+  for (let i = values.length - 1; i >= 1; i--) {
+    if (
+      String(values[i][nisnIdx]).trim() === nisn &&
+      String(values[i][npsnIdx]).trim() === npsn
+    ) {
       sheet.deleteRow(i + 1);
-
+      deleted++;
     }
-
   }
+  updateLiveSessionViolation(nisn, npsn, 0);
+  updateStudentStatus(nisn, npsn, 'active');
+  return jsonResponse({ success: true, message: `${deleted} log pelanggaran dihapus, sesi direset, dan status siswa diaktifkan kembali.` });
+}
 
-  return jsonResponse({
+function deleteAllViolations(data) {
+  const schoolNpsn = String(data.school_npsn || '').trim();
+  const violationSheet = getSheet(CONFIG.SHEETS.VIOLATIONS);
+  const violationValues = violationSheet.getDataRange().getValues();
+  if (violationValues.length) {
+    const headers = violationValues[0].map(value => String(value).trim().toLowerCase().replace(/\\s+/g, '_'));
+    const npsnIdx = headers.indexOf('school_npsn');
+    const nisnIdx = headers.indexOf('student_nisn');
+    if (npsnIdx < 0) return jsonResponse({ success: false, message: 'Kolom school_npsn tidak ditemukan.' });
+    for (let i = violationValues.length - 1; i >= 1; i--) {
+      if (String(violationValues[i][npsnIdx]).trim() === schoolNpsn) {
+        violationSheet.deleteRow(i + 1);
+      }
+    }
+    // Reset status and violation counts for students belonging to this school.
+    if (nisnIdx >= 0) {
+      const affectedNisn = new Set(violationValues.slice(1)
+        .filter(row => String(row[npsnIdx]).trim() === schoolNpsn)
+        .map(row => String(row[nisnIdx]).trim()));
+      affectedNisn.forEach(nisn => {
+        updateStudentStatus(nisn, schoolNpsn, 'active');
+        updateLiveSessionViolation(nisn, schoolNpsn, 0);
+      });
+    }
+  }
+  return jsonResponse({ success: true, message: 'Log pelanggaran sekolah berhasil dibersihkan.' });
+}
 
-    success:true,
-    message:'Semua log pelanggaran berhasil dihapus'
-
-  });
-
+function getSchoolConfig(data) {
+  const schoolNpsp = String(data.school_npsn || '').trim();
+  const sheet = getSheet(CONFIG.SHEETS.SCHOOLS);
+  const values = sheet.getDataRange().getValues();
+  if (!values.length) return jsonResponse({ success: false, message: 'Data sekolah tidak ditemukan.' });
+  const headers = values[0];
+  const npsnIdx = headers.indexOf('npsn');
+  if (npsnIdx < 0) return jsonResponse({ success: false, message: 'Kolom npsn tidak ditemukan.' });
+  const schoolRow = values.slice(1).find(row => String(row[npsnIdx]).trim() === schoolNpsp);
+  if (!schoolRow) return jsonResponse({ success: false, message: 'Sekolah tidak ditemukan.' });
+  const config = {};
+  headers.forEach((header, index) => { config[header] = schoolRow[index]; });
+  return jsonResponse({ success: true, data: config });
 }
