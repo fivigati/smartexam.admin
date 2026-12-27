@@ -5,15 +5,20 @@ async function loadSchoolSettings() {
   if (!user || !user.school_npsn) return;
 
   const response = await apiRequest({ action: 'getSchoolSettings', school_npsn: user.school_npsn });
-  if (!response || !response.success) {
-    alert('Pengaturan sekolah gagal dimuat: ' + (response?.message || response?.error || 'Kesalahan server'));
-    return;
-  }
+  const backendReady = Boolean(response && response.success);
+  const fallbackSettings = {
+    max_violation: 'UNLIMITED',
+    min_exit_minutes: '0',
+    auto_kick_enabled: 'FALSE',
+    allow_multi_device: 'TRUE',
+    heartbeat_enabled: 'TRUE'
+  };
 
-  schoolSettingsPlan = String(response.plan?.plan_type || user.plan_type || 'free').toLowerCase();
+  schoolSettingsPlan = String(response?.plan?.plan_type || user.plan_type || 'free').toLowerCase();
   const isFree = schoolSettingsPlan === 'free';
-  const settings = response.settings || {};
-  const limits = response.plan || {};
+  const settings = backendReady ? (response.settings || fallbackSettings) : fallbackSettings;
+  const limits = response?.plan || { students: 100, sessions: 200, exams: 1 };
+  document.getElementById('settingsBackendNotice').classList.toggle('hidden', backendReady);
   document.getElementById('planLimitStudents').textContent = isFree ? '100' : (limits.students == null ? 'Sesuai paket' : limits.students);
   document.getElementById('planLimitSessions').textContent = isFree ? '200' : (limits.sessions == null ? 'Sesuai paket' : limits.sessions);
   document.getElementById('planLimitExams').textContent = isFree ? '1' : (limits.exams == null ? 'Sesuai paket' : limits.exams);
