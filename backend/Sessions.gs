@@ -21,7 +21,7 @@ function deleteSession(data) {
   const values = sheet.getDataRange().getValues();
   if (!values.length) return jsonResponse({ success: false, message: 'Data sesi tidak ditemukan' });
 
-  const headers = values[0].map(value => String(value).trim().toLowerCase().replace(/\\s+/g, '_'));
+  const headers = values[0].map(value => String(value).trim().toLowerCase().replace(/\s+/g, '_'));
   const nisnIdx = headers.indexOf('student_nisn');
   const npsnIdx = headers.indexOf('school_npsn');
   if (nisnIdx < 0 || npsnIdx < 0) {
@@ -44,7 +44,7 @@ function deleteAllSessions(data) {
   const sheet = getSheet(CONFIG.SHEETS.LIVE_SESSIONS);
   const values = sheet.getDataRange().getValues();
   if (!values.length) return jsonResponse({ success: true, message: 'Tidak ada sesi aktif.' });
-  const headers = values[0].map(value => String(value).trim().toLowerCase().replace(/\\s+/g, '_'));
+  const headers = values[0].map(value => String(value).trim().toLowerCase().replace(/\s+/g, '_'));
   const npsnIdx = headers.indexOf('school_npsn');
   if (npsnIdx < 0) return jsonResponse({ success: false, message: 'Kolom school_npsn tidak ditemukan.' });
 
