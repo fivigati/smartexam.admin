@@ -23,7 +23,10 @@ function renderDashboardData(data) {
   const stats = data.stats || {};
   const setText = (id, value) => {
     const element = document.getElementById(id);
-    if (element) element.textContent = Number(value || 0).toLocaleString('id-ID');
+    if (!element) return;
+    if (value === null || value === undefined || value === '') { element.textContent = '0'; return; }
+    const numeric = typeof value === 'number' || (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value)));
+    element.textContent = numeric ? Number(value).toLocaleString('id-ID') : String(value);
   };
 
   setText('dashboardExamCount', stats.exams_today);
@@ -49,9 +52,9 @@ function renderDashboardData(data) {
       const badgeClass = ongoing ? 'bg-emerald-100 text-emerald-700' : (finished ? 'bg-slate-100 text-slate-500' : 'bg-blue-100 text-blue-700');
       const iconClass = ongoing ? 'bg-emerald-100 text-emerald-600' : 'bg-indigo-100 text-indigo-600';
       return `
-        <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3">
+        <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-gradient-to-r from-slate-50/80 to-white p-3.5 shadow-sm">
           <div class="flex min-w-0 items-center gap-3">
-            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${iconClass}">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconClass}">
               <i data-lucide="book-open" class="h-5 w-5"></i>
             </div>
             <div class="min-w-0">
@@ -73,7 +76,7 @@ function renderDashboardData(data) {
       const color = violation ? 'bg-amber-50 text-amber-600' : 'bg-indigo-50 text-indigo-600';
       return `
         <div class="flex gap-3">
-          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${color}">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${color}">
             <i data-lucide="${icon}" class="h-4 w-4"></i>
           </div>
           <div class="min-w-0">
