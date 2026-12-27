@@ -104,30 +104,45 @@ function resetViolationStudent(data) {
 
 function deleteAllViolations(data) {
   const schoolNpsn = String(data.school_npsn || '').trim();
+
   const violationSheet = getSheet(CONFIG.SHEETS.VIOLATIONS);
   const violationValues = violationSheet.getDataRange().getValues();
-  if (violationValues.length) {
-    const headers = violationValues[0].map(value => String(value).trim().toLowerCase().replace(/\\s+/g, '_'));
-    const npsnIdx = headers.indexOf('school_npsn');
-    const nisnIdx = headers.indexOf('student_nisn');
-    if (npsnIdx < 0) return jsonResponse({ success: false, message: 'Kolom school_npsn tidak ditemukan.' });
+  if (violationValues.length > 0) {
+    const violationHeaders = violationValues[0].map(value =>
+      String(value).trim().toLowerCase().replace(/\\s+/g, '_')
+    );
+    const violationNpsnIdx = violationHeaders.indexOf('school_npsn');
+    if (violationNpsnIdx < 0) {
+      return jsonResponse({ success: false, message: 'Kolom school_npsn tidak ditemukan pada VIOLATIONS.' });
+    }
+
     for (let i = violationValues.length - 1; i >= 1; i--) {
-      if (String(violationValues[i][npsnIdx]).trim() === schoolNpsn) {
+      if (String(violationValues[i][violationNpsnIdx]).trim() === schoolNpsn) {
         violationSheet.deleteRow(i + 1);
       }
     }
-    // Reset status and violation counts for students belonging to this school.
-    if (nisnIdx >= 0) {
-      const affectedNisn = new Set(violationValues.slice(1)
-        .filter(row => String(row[npsnIdx]).trim() === schoolNpsn)
-        .map(row => String(row[nisnIdx]).trim()));
-      affectedNisn.forEach(nisn => {
-        updateStudentStatus(nisn, schoolNpsn, 'active');
-        updateLiveSessionViolation(nisn, schoolNpsn, 0);
-      });
+  }
+
+  // Reset semua siswa milik sekolah ini, bukan hanya siswa yang kebetulan tercatat di log.
+  const studentSheet = getSheet(CONFIG.SHEETS.STUDENTS);
+  const studentValues = studentSheet.getDataRange().getValues();
+  if (studentValues.length > 0) {
+    const studentHeaders = studentValues[0].map(value =>
+      String(value).trim().toLowerCase().replace(/\\s+/g, '_')
+    );
+    const studentNisnIdx = studentHeaders.indexOf('nisn');
+    const studentNpsnIdx = studentHeaders.indexOf('school_npsn');
+    const statusIdx = studentHeaders.indexOf('account_status');
+
+    for (let i = 1; i < studentValues.length; i++) {
+      if (String(studentValues[i][studentNpsnIdx]).trim() !== schoolNpsn) continue;
+      const nisn = String(studentValues[i][studentNisnIdx]).trim();
+      if (statusIdx >= 0) studentSheet.getRange(i + 1, statusIdx + 1).setValue('active');
+      updateLiveSessionViolation(nisn, schoolNpsn, 0);
     }
   }
-  return jsonResponse({ success: true, message: 'Log pelanggaran sekolah berhasil dibersihkan.' });
+
+  return jsonResponse({ success: true, message: 'Log pelanggaran dibersihkan dan status seluruh siswa sekolah direset.' });
 }
 
 function getSchoolConfig(data) {
