@@ -30,11 +30,11 @@ function renderDashboardData(data) {
   };
 
   setText('dashboardExamCount', stats.exams_today);
-  setText('dashboardExamSub', stats.ongoing_exams + ' sedang berlangsung');
+  setText('dashboardExamSub', (stats.ongoing_exams || 0) + ' sedang berlangsung');
   setText('dashboardOnlineCount', stats.online_students);
-  setText('dashboardOnlineSub', stats.active_sessions + ' sesi tercatat');
+  setText('dashboardOnlineSub', (stats.active_sessions || 0) + ' sesi tersimpan');
   setText('dashboardViolationCount', stats.total_violations);
-  setText('dashboardViolationSub', stats.today_violations + ' tercatat hari ini');
+  setText('dashboardViolationSub', (stats.today_violations || 0) + ' tercatat hari ini');
   setText('dashboardBlockedCount', stats.blocked_students);
   setText('dashboardBlockedSub', 'Sesi berstatus dikeluarkan/terblokir');
 
