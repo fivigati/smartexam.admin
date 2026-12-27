@@ -33,7 +33,7 @@ function login(data) {
           email: row[3],
           role: row[4],
           school_name: schoolNameIndex >= 0 ? row[schoolNameIndex] : 'Nama Sekolah',
-          plan_type: planTypeIndex >= 0 ? row[planTypeIndex] : 'free'
+          plan_type: getSchoolPlan(row[npsnIndex])
         }
       });
     }
