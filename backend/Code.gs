@@ -6,6 +6,8 @@ function doPost(e) {
     switch (action) {
       case 'login': return login(body);
       case 'getSchoolConfig': return getSchoolConfig(body);
+      case 'getSchoolSettings': return getSchoolSettings(body);
+      case 'saveSchoolSettings': return saveSchoolSettings(body);
       case 'getDashboard': return getDashboard(body);
 
       case 'getStudents': return getStudents(body);
