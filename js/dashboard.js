@@ -23,7 +23,9 @@ function renderDashboardData(data) {
   const stats = data.stats || {};
   const setText = (id, value) => {
     const element = document.getElementById(id);
-    if (element) element.textContent = Number(value || 0).toLocaleString('id-ID');
+    if (!element) return;
+    const isNumeric = typeof value === 'number' || (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value)));
+    element.textContent = isNumeric ? Number(value).toLocaleString('id-ID') : String(value ?? '');
   };
 
   setText('dashboardExamCount', stats.exams_today);
