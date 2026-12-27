@@ -56,7 +56,7 @@ function countSchoolRows(sheetName, schoolNpsn) {
   const sheet = getSheet(sheetName);
   const values = sheet.getDataRange().getValues();
   if (values.length < 2) return 0;
-  const headers = values[0].map(value => String(value).trim().toLowerCase().replace(/\\s+/g, '_'));
+  const headers = values[0].map(value => String(value).trim().toLowerCase().replace(/\s+/g, '_'));
   const schoolIndex = headers.indexOf('school_npsn');
   if (schoolIndex < 0) throw new Error('Kolom school_npsn tidak ditemukan pada sheet ' + sheetName);
   let count = 0;
