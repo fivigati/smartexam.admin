@@ -60,16 +60,14 @@ function getDashboard(data) {
     ? violationValues.slice(1).filter(row => String(row[1]).trim() === schoolNpsn)
     : [];
 
-  const todayExams = exams.map(row => {
+  const allExams = exams.map(row => {
     const exam = toObject(examValues[0], row);
     const examDate = formatDate(exam.exam_date);
     const startTime = formatTime(exam.start_time);
     const endTime = formatTime(exam.end_time);
-    const start = toDate(exam.exam_date);
     let status = 'Akan Datang';
     if (examDate < todayKey) status = 'Selesai';
-    else if (examDate > todayKey) status = 'Akan Datang';
-    else {
+    else if (examDate === todayKey) {
       const currentTime = Utilities.formatDate(nowDate, Session.getScriptTimeZone(), 'HH:mm');
       if (currentTime >= endTime) status = 'Selesai';
       else if (currentTime >= startTime) status = 'Berlangsung';
@@ -83,8 +81,9 @@ function getDashboard(data) {
       end_time: endTime,
       status: status
     };
-  }).filter(exam => exam.exam_date === todayKey)
-    .sort((a, b) => a.start_time.localeCompare(b.start_time));
+  }).filter(exam => /^\\d{4}-\\d{2}-\\d{2}$/.test(exam.exam_date))
+    .sort((a, b) => a.exam_date.localeCompare(b.exam_date) || a.start_time.localeCompare(b.start_time));
+  const todayExams = allExams.filter(exam => exam.exam_date === todayKey);
 
   const recentOnlineWindowMs = 90 * 1000;
   const onlineSessions = sessions.filter(row => {
@@ -144,6 +143,7 @@ function getDashboard(data) {
         active_sessions: sessions.length
       },
       today_exams: todayExams,
+      all_exams: allExams,
       recent_activities: activities.slice(0, 6),
       generated_at: nowDate.toISOString()
     }
