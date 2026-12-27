@@ -52,9 +52,9 @@ function renderDashboardData(data) {
       const badgeClass = ongoing ? 'bg-emerald-100 text-emerald-700' : (finished ? 'bg-slate-100 text-slate-500' : 'bg-blue-100 text-blue-700');
       const iconClass = ongoing ? 'bg-emerald-100 text-emerald-600' : 'bg-indigo-100 text-indigo-600';
       return `
-        <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-gradient-to-r from-slate-50/80 to-white p-3.5 shadow-sm">
+        <div class="dashboard-exam-row flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-white p-3.5">
           <div class="flex min-w-0 items-center gap-3">
-            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconClass}">
+            <div class="dashboard-exam-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconClass}">
               <i data-lucide="book-open" class="h-5 w-5"></i>
             </div>
             <div class="min-w-0">
@@ -75,13 +75,13 @@ function renderDashboardData(data) {
       const icon = violation ? 'triangle-alert' : 'activity';
       const color = violation ? 'bg-amber-50 text-amber-600' : 'bg-indigo-50 text-indigo-600';
       return `
-        <div class="flex gap-3">
-          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${color}">
+        <div class="dashboard-activity-row flex gap-3 rounded-xl px-2 py-2">
+          <div class="dashboard-activity-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${color}">
             <i data-lucide="${icon}" class="h-4 w-4"></i>
           </div>
-          <div class="min-w-0">
-            <p class="text-[11px] font-medium leading-snug text-slate-700">${dashboardEscape(activity.title)}</p>
-            <p class="mt-0.5 text-[9px] text-slate-400">${dashboardEscape(activity.detail)} ${activity.detail ? '· ' : ''}${dashboardRelativeTime(activity.timestamp)}</p>
+          <div class="min-w-0 flex-1">
+            <p class="text-[11px] font-semibold leading-snug text-slate-700">${dashboardEscape(activity.title)}</p>
+            <p class="mt-1 text-[9px] text-slate-400">${dashboardEscape(activity.detail)} ${activity.detail ? '· ' : ''}${dashboardRelativeTime(activity.timestamp)}</p>
           </div>
         </div>`;
     }).join('') : '<p class="py-6 text-center text-xs text-slate-400">Belum ada aktivitas terbaru.</p>';
