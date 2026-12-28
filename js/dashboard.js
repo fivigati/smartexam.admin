@@ -29,19 +29,37 @@ function renderDashboardData(data) {
     element.textContent = numeric ? Number(value).toLocaleString('id-ID') : String(value);
   };
 
-  setText('dashboardExamCount', stats.exams_today);
-  setText('dashboardExamSub', (stats.ongoing_exams || 0) + ' sedang berlangsung');
-  setText('dashboardOnlineCount', stats.online_students);
-  setText('dashboardOnlineSub', (stats.active_sessions || 0) + ' sesi tersimpan');
-  setText('dashboardViolationCount', stats.total_violations);
-  setText('dashboardViolationSub', (stats.today_violations || 0) + ' tercatat hari ini');
-  setText('dashboardBlockedCount', stats.blocked_students);
-  setText('dashboardBlockedSub', 'Sesi berstatus dikeluarkan/terblokir');
+  const schoolPlan = String(data.school?.plan_type || JSON.parse(localStorage.getItem('smart_exam_user') || '{}').plan_type || 'free').toLowerCase().trim();
+  const isFree = schoolPlan !== 'premium' && schoolPlan !== 'pro';
+  const formatNumber = value => Number(value || 0).toLocaleString('id-ID');
+  const card = (index, label, value, sub, icon) => {
+    const labelEl = document.getElementById('dashboardCardLabel' + index);
+    const valueEl = document.getElementById('dashboardCardValue' + index);
+    const subEl = document.getElementById('dashboardCardSub' + index);
+    const iconEl = document.getElementById('dashboardCardIcon' + index);
+    const watermarkEl = document.getElementById('dashboardCardWatermark' + index);
+    if (labelEl) labelEl.textContent = label;
+    if (valueEl) valueEl.textContent = value;
+    if (subEl) subEl.textContent = sub;
+    if (iconEl) iconEl.setAttribute('data-lucide', icon);
+    if (watermarkEl) watermarkEl.setAttribute('data-lucide', icon);
+  };
 
-  setText('dashboardTotalStudents', stats.total_students);
-  setText('dashboardTotalExams', stats.total_exams);
-  setText('dashboardTotalViolations', stats.total_violations);
-  setText('dashboardTotalSessions', stats.active_sessions);
+  const planBadge = document.getElementById('planBadge');
+  if (planBadge) planBadge.textContent = schoolPlan.toUpperCase() + ' PLAN';
+
+  if (isFree) {
+    card(1, 'SISWA TERDAFTAR', formatNumber(stats.total_students) + ' / 100', 'Kuota siswa terpakai', 'users');
+    card(2, 'SESI TERSIMPAN', formatNumber(stats.active_sessions) + ' / 200', 'Kuota penyimpanan sesi', 'radio-tower');
+    card(3, 'JADWAL TERSIMPAN', formatNumber(stats.total_exams) + ' / 1', 'Maksimal 1 jadwal ujian', 'calendar-days');
+    card(4, 'PELANGGARAN', formatNumber(stats.total_violations), 'Total pelanggaran tercatat', 'shield-alert');
+  } else {
+    card(1, 'UJIAN HARI INI', formatNumber(stats.exams_today), formatNumber(stats.ongoing_exams) + ' sedang berlangsung', 'clipboard-check');
+    card(2, 'SISWA ONLINE', formatNumber(stats.online_students), formatNumber(stats.active_sessions) + ' sesi tersimpan', 'users');
+    card(3, 'PELANGGARAN', formatNumber(stats.total_violations), formatNumber(stats.today_violations) + ' tercatat hari ini', 'triangle-alert');
+    card(4, 'TERBLOKIR', formatNumber(stats.blocked_students), 'Sesi berstatus dikeluarkan/terblokir', 'shield-x');
+  }
+  lucide.createIcons();
 
   const examContainer = document.getElementById('dashboardTodayExams');
   if (examContainer) {
