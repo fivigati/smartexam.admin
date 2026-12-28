@@ -68,39 +68,37 @@ function getDashboard(data) {
   }
 
   // TOTALS
-  const totalStudents =
-    students.filter(
-      r => String(r[1]).trim() === schoolNpsn
-    ).length;
+  const schoolStudents = students.slice(1).filter(r => String(r[1]).trim() === schoolNpsn);
+  const schoolExams = exams.slice(1).filter(r => String(r[1]).trim() === schoolNpsn);
+  const schoolViolations = violations.slice(1).filter(r => String(r[1]).trim() === schoolNpsn);
 
-  const totalExams =
-    exams.filter(
-      r => String(r[1]).trim() === schoolNpsn
-    ).length;
-
-  const totalViolations =
-    violations.filter(
-      r => String(r[1]).trim() === schoolNpsn
-    ).length;
+  const examList = schoolExams.map(row => ({
+    id: row[0],
+    subject: row[2] || 'Ujian',
+    target_class: row[3] || '',
+    exam_date: row[4] instanceof Date
+      ? Utilities.formatDate(row[4], Session.getScriptTimeZone(), 'yyyy-MM-dd')
+      : String(row[4] || ''),
+    start_time: row[5] instanceof Date
+      ? Utilities.formatDate(row[5], Session.getScriptTimeZone(), 'HH:mm')
+      : String(row[5] || '').slice(0, 5),
+    end_time: row[6] instanceof Date
+      ? Utilities.formatDate(row[6], Session.getScriptTimeZone(), 'HH:mm')
+      : String(row[6] || '').slice(0, 5),
+    status: row[11] || ''
+  })).sort((a, b) => (a.exam_date + a.start_time).localeCompare(b.exam_date + b.start_time));
 
   return jsonResponse({
-
     success: true,
-
     data: {
-
       school: schoolData,
-
+      exams: examList,
       stats: {
-
-        total_students: totalStudents,
-        total_exams: totalExams,
-        total_violations: totalViolations
-
+        total_students: schoolStudents.length,
+        total_exams: schoolExams.length,
+        total_violations: schoolViolations.length
       }
-
     }
-
   });
 
 }
